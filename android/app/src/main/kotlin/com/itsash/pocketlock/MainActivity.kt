@@ -25,6 +25,12 @@ class MainActivity : FlutterFragmentActivity() {
         channel = PocketlockChannel(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
+    override fun onDestroy() {
+        channel?.dispose()
+        channel = null
+        super.onDestroy()
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)

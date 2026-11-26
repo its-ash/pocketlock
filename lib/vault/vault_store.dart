@@ -246,6 +246,7 @@ class VaultStore extends ChangeNotifier {
         await _thumbDir.create(recursive: true);
         await File('${_thumbDir.path}/$id').writeAsBytes(await cipher.encryptBytes(thumbnail), flush: true);
       }
+      if (!isUnlocked || !identical(_index, index)) throw StateError('Vault is locked');
     } catch (_) {
       await _deleteQuietly(tmp);
       await _deleteQuietly(blob);
@@ -384,10 +385,15 @@ class VaultStore extends ChangeNotifier {
 
   /// Saves the index. Saves are serialized so a slow one cannot overwrite a newer one.
   Future<void> _persist() {
-    final cipher = ChunkCipher(_indexKey!, chunkSize: chunkSize);
     final plain = _requireIndex().encode();
+    final key = SecretKeyData(Uint8List.fromList(_indexKey!.bytes), overwriteWhenDestroyed: true);
+    final cipher = ChunkCipher(key, chunkSize: chunkSize);
     return _saveChain = _saveChain.catchError((Object _) {}).then((_) async {
-      await _writeAtomic(_indexFile, await cipher.encryptBytes(plain));
+      try {
+        await _writeAtomic(_indexFile, await cipher.encryptBytes(plain));
+      } finally {
+        key.destroy();
+      }
     });
   }
 

@@ -66,6 +66,7 @@ class _AlbumScreenState extends State<AlbumScreen> {
         UiSheetAction('Save to Downloads', value: 'export', icon: Icons.download_rounded),
       ],
     );
+    if (!mounted) return;
     if (action == 'share') await _share([item]);
     if (action == 'export') await _export([item]);
   }
@@ -120,7 +121,7 @@ class _AlbumScreenState extends State<AlbumScreen> {
     if (!sure || !mounted) return;
     await _busy(() async {
       await vault.deleteItems([for (final i in items) i.id]);
-      setState(_selected.clear);
+      if (mounted) setState(_selected.clear);
     }, failure: 'Could not delete.');
   }
 
@@ -137,7 +138,7 @@ class _AlbumScreenState extends State<AlbumScreen> {
     if (target == null || !mounted) return;
     await _busy(() async {
       await vault.moveItems([for (final i in items) i.id], target);
-      setState(_selected.clear);
+      if (mounted) setState(_selected.clear);
     }, failure: 'Could not move.');
   }
 

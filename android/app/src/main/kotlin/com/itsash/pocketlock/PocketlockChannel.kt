@@ -36,6 +36,10 @@ class PocketlockChannel(private val activity: FragmentActivity, messenger: Binar
         MethodChannel(messenger, CHANNEL).setMethodCallHandler(this)
     }
 
+    fun dispose() {
+        worker.shutdown()
+    }
+
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "setSecure" -> {
@@ -131,7 +135,12 @@ class PocketlockChannel(private val activity: FragmentActivity, messenger: Binar
             if (mediaOnly) putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "video/*"))
         }
         pickResult = result
-        activity.startActivityForResult(intent, REQUEST_PICK)
+        try {
+            activity.startActivityForResult(intent, REQUEST_PICK)
+        } catch (e: Exception) {
+            pickResult = null
+            result.error("failed", e.message, null)
+        }
     }
 
     private fun deleteOriginals(uris: List<Uri>, result: MethodChannel.Result) {

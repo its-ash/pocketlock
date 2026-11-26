@@ -52,7 +52,9 @@ class ImportRunner {
     final ImportResult result;
     _set(ImportProgress(index: 0, total: picked.length, name: picked.first.name, fraction: 0));
     try {
-      result = await scope.importer.run(picked, albumId: albumId, onProgress: _set);
+      result = await scope.controller.suppressLock(
+        () => scope.importer.run(picked, albumId: albumId, onProgress: _set),
+      );
     } finally {
       _set(null);
     }

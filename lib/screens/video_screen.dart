@@ -36,8 +36,11 @@ class _VideoScreenState extends State<VideoScreen> {
     final scope = _scope!;
     try {
       final file = await scope.exporter.decryptForPlayback(widget.item);
+      if (!mounted) {
+        await scope.exporter.temp.release(file);
+        return;
+      }
       _file = file;
-      if (!mounted) return;
       final controller = VideoPlayerController.file(file);
       _controller = controller;
       await controller.initialize();
